@@ -37,7 +37,7 @@ let
   };
 
   # An endpoint variant (see CONTEXT.md): the agent re-pointed at another API
-  # endpoint, delivered as a `<agent-binary>-<name>` wrapper.
+  # endpoint or account, delivered as a `<agent-binary>-<name>` wrapper.
   endpointType = types.submodule {
     options = {
       description = mkOption {
@@ -45,8 +45,9 @@ let
         description = "One-line description of the wrapper.";
       };
       baseUrl = mkOption {
-        type = types.str;
-        description = "API base URL (ANTHROPIC_BASE_URL).";
+        type = types.nullOr types.str;
+        default = null;
+        description = "API base URL (ANTHROPIC_BASE_URL). null keeps Anthropic's.";
       };
       firstParty = mkOption {
         type = types.bool;
@@ -100,7 +101,7 @@ let
           fi
           export ANTHROPIC_AUTH_TOKEN
           ANTHROPIC_AUTH_TOKEN=$(cat "${e.tokenFile}")''
-        ++ [ ''export ANTHROPIC_BASE_URL="${e.baseUrl}"'' ]
+        ++ optional (e.baseUrl != null) ''export ANTHROPIC_BASE_URL="${e.baseUrl}"''
         ++ optional e.firstParty "export _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL=1"
         ++ optional (e.timeoutMs != null) ''export API_TIMEOUT_MS="${toString e.timeoutMs}"''
         ++ mapAttrsToList (n: v: ''export ${n}="${v}"'') e.env

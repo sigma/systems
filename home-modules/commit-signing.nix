@@ -34,7 +34,7 @@ let
   # authored the commit.
   principals = lib.concatStringsSep "," user.allEmails;
   allowedSigners = lib.concatMapStrings (key: "${principals} ${key}\n") (
-    lib.attrValues (nixConfig.signingKeys or { })
+    lib.attrValues (nixConfig.signingKeys or { }) ++ config.programs.commitSigning.extraKeys
   );
 in
 {
@@ -55,6 +55,12 @@ in
         What to hand `ssh-keygen -Y sign -f`: an absolute path to the private
         key, or a public key literal (which requires an ssh-agent).
       '';
+    };
+
+    extraKeys = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Signing keys beyond the host roster to trust, e.g. a work scope's own identity.";
     };
 
     allowedSignersFile = lib.mkOption {

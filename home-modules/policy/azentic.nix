@@ -1,4 +1,9 @@
+# Azentic requires a separate GitHub identity (azentic-yann) and a separate
+# Claude subscription. Both follow the checkout location: repos under
+# ~/src/github.com/azenticdev get the azentic Claude config dir and gh config
+# through direnv; `claude-azentic` does the same from anywhere.
 {
+  config,
   lib,
   user,
   machine,
@@ -7,13 +12,68 @@
 with lib;
 let
   inherit (import ./lib.nix { inherit lib user; }) mkWorkScopes;
+  home = config.home.homeDirectory;
+  root = "${home}/src/github.com/azenticdev";
+  claudeDir = "${home}/.claude-azentic";
+  ghDir = "${home}/.config/gh-azentic";
+  # Secretive key "azentic" on ash.
+  sshKey = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBCQ3lz7+daeCGaKnlK26MtCPG/3iRMb/vpMcw1CMZbPIcSRx6uNcThFlZ2Fq7kAJuwkC8OKMRekMdA1bd4mjjvI= yann@azentic.com";
 in
 {
-  config = mkIf machine.features.azentic (mkWorkScopes {
-    name = "azentic";
-    emailSuffix = "@azentic.com";
-    githubOrgs = [
-      "azenticdev"
-    ];
-  });
+  config = mkIf machine.features.azentic (mkMerge [
+    (mkWorkScopes {
+      name = "azentic";
+      emailSuffix = "@azentic.com";
+      githubOrgs = [
+        "azenticdev"
+      ];
+      inherit sshKey;
+      githubUser = "azentic-yann";
+    })
+
+    {
+      # The agent holds both identities and offers the azentic key first, which
+      # would log plain github.com in as azentic-yann. Pin it to the host key.
+      programs.ssh.settings."github.com" = {
+        IdentityFile = "${builtins.toFile "github.com.pub" machine.signingKey}";
+        IdentitiesOnly = true;
+      };
+
+      # stdlib runs for every .envrc, so repos with their own .envrc (use flake)
+      # get these too; the root .envrc covers repos without one.
+      programs.direnv.stdlib = ''
+        case "$PWD/" in
+          "${root}/"*)
+            export CLAUDE_CONFIG_DIR="${claudeDir}"
+            export GH_CONFIG_DIR="${ghDir}"
+            ;;
+        esac
+      '';
+      programs.direnv.config.whitelist.exact = [ "${root}/.envrc" ];
+
+      programs.agents.claude-code.endpoints.azentic = {
+        description = "Claude Code on the azentic subscription";
+        env = {
+          CLAUDE_CONFIG_DIR = claudeDir;
+          GH_CONFIG_DIR = ghDir;
+        };
+      };
+
+      # A config dir is also a login: share everything but the credentials,
+      # history and sessions with the default one.
+      home.file =
+        genAttrs' [ "settings.json" "CLAUDE.md" "skills" "agents" "plugins" ] (
+          f:
+          nameValuePair ".claude-azentic/${f}" {
+            source = config.lib.file.mkOutOfStoreSymlink "${home}/.claude/${f}";
+          }
+        )
+        // {
+          "src/github.com/azenticdev/.envrc".text = ''
+            # CLAUDE_CONFIG_DIR and GH_CONFIG_DIR come from the direnv stdlib
+            # (home-modules/policy/azentic.nix).
+          '';
+        };
+    }
+  ]);
 }
