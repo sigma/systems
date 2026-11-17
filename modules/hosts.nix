@@ -45,6 +45,7 @@ in
     "work" # generic work feature
     "firefly" # specifically for firefly engineering
     "arbora" # specifically for arbora partners
+    "azentic" # specifically for azentic
     "devbox" # for VM-based devboxes (any hypervisor)
     "tart" # for Tart hypervisor (macOS hosts)
     "kvm" # for KVM hypervisor (NixOS hosts)
@@ -122,6 +123,7 @@ in
           "music"
           "firefly"
           "arbora"
+          "azentic"
           "determinate"
           "gaming"
           "llm"

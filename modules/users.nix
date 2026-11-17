@@ -23,6 +23,10 @@ in
         name = "arbora";
         emails = [ "yann@arbora.partners" ];
       };
+      azenticProfile = {
+        name = "azentic";
+        emails = [ "yann@azentic.com" ];
+      };
     in
     {
       personalUser = {
@@ -38,6 +42,7 @@ in
         profiles = [
           fireflyProfile
           arboraProfile
+          azenticProfile
           persoProfile
         ];
       };

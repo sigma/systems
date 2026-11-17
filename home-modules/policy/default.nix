@@ -2,6 +2,7 @@
 {
   imports = [
     ./arbora.nix # machine.features.arbora
+    ./azentic.nix # machine.features.azentic
     ./devbox.nix # machine.features.devbox
     ./firefly.nix # machine.features.firefly
   ];
