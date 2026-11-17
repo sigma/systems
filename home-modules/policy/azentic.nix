@@ -39,14 +39,12 @@ in
         IdentitiesOnly = true;
       };
 
-      # stdlib runs for every .envrc, so repos with their own .envrc (use flake)
-      # get these too; the root .envrc covers repos without one.
+      # direnv loads only the nearest .envrc, so a repo with its own (use flake)
+      # would hide the root one. The stdlib runs before every .envrc: chain
+      # those below the root to it first. `?*` skips the root .envrc itself.
       programs.direnv.stdlib = ''
         case "$PWD/" in
-          "${root}/"*)
-            export CLAUDE_CONFIG_DIR="${claudeDir}"
-            export GH_CONFIG_DIR="${ghDir}"
-            ;;
+          "${root}/"?*) source_env "${root}/.envrc" ;;
         esac
       '';
       programs.direnv.config.whitelist.exact = [ "${root}/.envrc" ];
@@ -70,8 +68,10 @@ in
         )
         // {
           "src/github.com/azenticdev/.envrc".text = ''
-            # CLAUDE_CONFIG_DIR and GH_CONFIG_DIR come from the direnv stdlib
-            # (home-modules/policy/azentic.nix).
+            # Managed by home-modules/policy/azentic.nix. Nested .envrc files
+            # source this first (direnv stdlib).
+            export CLAUDE_CONFIG_DIR="${claudeDir}"
+            export GH_CONFIG_DIR="${ghDir}"
           '';
         };
     }
