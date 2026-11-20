@@ -6,13 +6,13 @@
 with lib;
 {
   config = mkIf machine.features.firefly {
-    programs.aerospace.workspaces = mkBefore [
+    programs.windowManager.workspaces = mkBefore [
       {
         name = "P"; # Projects
         display = "main";
       }
     ];
-    programs.aerospace.windowRules = mkBefore [
+    programs.windowManager.windowRules = mkBefore [
       {
         appId = "com.linear";
         layout = "tiling";

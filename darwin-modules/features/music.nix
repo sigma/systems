@@ -35,7 +35,7 @@ in
     };
 
     # Place the DAW and NI controller apps on the music workspace.
-    programs.aerospace.windowRules = [
+    programs.windowManager.windowRules = [
       {
         appId = "com.ableton.live";
         layout = "tiling";

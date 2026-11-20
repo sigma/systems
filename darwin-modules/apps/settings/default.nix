@@ -1,6 +1,6 @@
 {
   imports = [
-    ./aerospace.nix
+    ./window-manager.nix
   ];
 
   programs = {

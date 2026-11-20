@@ -18,7 +18,7 @@ with lib;
     # - secondary monitor is the zenscreen
     # Mobile config (laptop only):
     # - main monitor is the laptop screen
-    programs.aerospace.monitors =
+    programs.windowManager.monitors =
       let
         zenscreen = "ASUS MB16AC";
         lg = "LG SDQHD";

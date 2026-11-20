@@ -8,7 +8,7 @@ with lib;
 
     # Shared "Work" workspace; each work policy routes its own Chrome profile
     # window here (see firefly.nix / arbora.nix).
-    programs.aerospace.workspaces = mkBefore [
+    programs.windowManager.workspaces = mkBefore [
       {
         name = "W"; # Work
         display = "main";

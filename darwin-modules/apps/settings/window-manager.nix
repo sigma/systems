@@ -5,12 +5,14 @@
   ...
 }:
 let
-  cfg = config.programs.aerospace;
+  cfg = config.programs.windowManager;
 in
 {
   programs = {
-    aerospace = {
-      enable = true;
+    aerospace.enable = true;
+    omniwm.enable = true;
+
+    windowManager = {
       workspaces = with cfg.monitors; [
         # Numbered workspaces are floating
         { name = "1"; }

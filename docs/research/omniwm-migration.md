@@ -1,6 +1,6 @@
 # Proposal: OmniWM as a parallel window manager to AeroSpace
 
-Status: draft, 2026-11-20.
+Status: steps 1–2 implemented 2026-11-20; awaiting `base.toml` and the trial.
 
 ## Goal
 
@@ -174,17 +174,32 @@ Later: when the pinned home-manager gains `programs.omniwm`, consider
 switching to it. Keep the cask unless the TCC grants survive Nix store path
 changes.
 
-## Open questions (verify after first launch)
+## Findings from the OmniWM v0.8.0 source
 
-1. The exact action ids for switch and move to workspace N, and how they bind
-   to *named* workspaces rather than slot numbers.
-2. AeroSpace treats numbered workspaces differently: `summon-workspace` pulls
-   the workspace to the current monitor. Does OmniWM have an equivalent, or
-   do `1`–`8` become plain monitor-bound workspaces?
-3. Does a workspace assignment fall back when its display is absent (LG
-   editor, then main)? If not, `editor` stays on `main`.
-4. Can a Launcher entry take a hotkey (Hyper+Enter opens WezTerm)? The v0.8.0
-   notes suggest yes. Fallback: drop the binding and use Alfred.
-5. Does AeroSpace's stability need "Displays have separate Spaces" OFF?
-   OmniWM needs it ON, and changing it means logging out. If they conflict,
-   switching backends also means flipping this setting.
+These settle the first-launch questions the draft listed.
+
+1. **Workspace names must be positive integers.** Letters go in
+   `displayName`. `switchWorkspace.N` and `moveToWorkspace.N` target the
+   workspace named N+1. The renderer keeps `1`–`8` and numbers the lettered
+   workspaces after them. Hotkeys still use the first letter.
+2. **Any action missing from `[[hotkeys]]` is unassigned.** OmniWM's own
+   defaults (Option+1…) never apply, so `base.toml`'s hotkeys don't matter.
+3. **No summon.** Every workspace has a home display. `1`–`8` go to `main`.
+4. **No display fallback chain.** A missing display falls back to the
+   nearest one. Pattern lists therefore collapse to `main` (first entry is
+   `main`) or `secondary` (anything else).
+5. **Hyper+Enter** binds `openApp.com.github.wez.wezterm`. That opens or
+   focuses WezTerm; it does not spawn a new process.
+6. **Rules without `appId`** (`wezterm-gui`, `Cursor`, `^Google Chat$`) are
+   skipped for OmniWM.
+
+## Remaining steps
+
+1. Rebuild (installs the `omniwm` cask), quit AeroSpace, launch OmniWM once
+   and grant Accessibility and Input Monitoring.
+2. Copy the `~/.config/omniwm/settings.toml` it writes to
+   `darwin-modules/apps/omniwm/base.toml`, then delete the original so
+   home-manager can own the path. Rebuild.
+3. Set `programs.windowManager.backend = "omniwm"` on `ash` for the trial.
+4. Check "Displays have separate Spaces": OmniWM needs it ON. If AeroSpace
+   misbehaves with it ON, switching backends also means flipping it.

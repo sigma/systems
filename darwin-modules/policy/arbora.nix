@@ -6,7 +6,7 @@
 with lib;
 {
   config = mkIf machine.features.arbora {
-    programs.aerospace.windowRules = mkBefore [
+    programs.windowManager.windowRules = mkBefore [
       {
         # Chrome suffixes the "arbora" profile's window title with "(arbora)".
         appId = "com.google.Chrome";

@@ -17,7 +17,9 @@
     ./karabiner.nix
     ./kurtosis.nix
     ./lm-studio.nix
+    ./omniwm.nix
     ./secretive.nix
+    ./window-manager.nix
 
     ./settings
   ];
