@@ -53,6 +53,7 @@ in
     "tailscale" # for Tailscale VPN
     "llm" # for local LLM inference (provider chosen per-platform)
     "voice" # SuperWhisper voice integration for Claude Code (Mac-only)
+    "omniwm" # OmniWM instead of AeroSpace at login (Mac-only)
     "nehalem" # CPU is pre-Haswell x86_64 (lacks AVX2)
     "nix-checkout" # this repo is checked out at ~/.config/nix (live-editable agent context)
   ]
@@ -129,6 +130,7 @@ in
           "llm"
           "tailscale"
           "voice"
+          "omniwm"
         ]
         ++ sharedContent;
         u2fKeys = portableU2fKeys ++ [

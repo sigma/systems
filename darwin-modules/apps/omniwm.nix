@@ -55,14 +55,21 @@ in
     '';
 
     user.xdg.configFile."omniwm/settings.toml" = mkIf (cfg.baseSettings != null) {
-      source = (pkgs.formats.toml { }).generate "omniwm-settings.toml" (
-        recursiveUpdate (builtins.fromTOML (builtins.readFile cfg.baseSettings)) (
-          import ./omniwm/config.nix {
+      source =
+        let
+          base = builtins.fromTOML (builtins.readFile cfg.baseSettings);
+          ours = import ./omniwm/config.nix {
             inherit lib;
             inherit (wm) workspaces windowRules;
+          };
+        in
+        (pkgs.formats.toml { }).generate "omniwm-settings.toml" (
+          recursiveUpdate base ours
+          // {
+            # Keep OmniWM's built-in min-size rules; ours add placement.
+            appRules = base.appRules or [ ] ++ ours.appRules;
           }
-        )
-      );
+        );
     };
   };
 }

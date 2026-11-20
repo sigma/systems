@@ -61,7 +61,7 @@ in
         "aerospace"
         "omniwm"
       ];
-      default = "aerospace";
+      default = if machine.features.omniwm then "omniwm" else "aerospace";
       description = "Window manager started at login. Both stay installed.";
     };
 
