@@ -115,6 +115,11 @@ in
 {
   general.defaultLayoutType = "niri";
 
+  # Keep the plain macOS menu bar: no workspace bar (it can force menu-bar
+  # auto-hide) and no menu-bar icon concealment.
+  hiddenBar.enabled = false;
+  workspaceBar.enabled = false;
+
   workspaces = map renderWorkspace owned;
 
   # Name-only AeroSpace rules (no appId) have no OmniWM equivalent.
