@@ -109,6 +109,11 @@ the front-end is my choice.
 
 ## Epics on GitHub
 
+- A repo whose `./CLAUDE.md` names another issue tracker (its `## Agent
+  skills` section) files tickets, epics and blockers there instead: the rules
+  below and the `Fixes #N` convention give way to that tracker's equivalents
+  (Jira: an Epic parent, an "is blocked by" link, the issue key in the commit
+  message).
 - An epic is a **native sub-issue parent**, not a markdown convention. Link each
   child with `gh api --method POST repos/<o>/<r>/issues/<parent>/sub_issues
   -F sub_issue_id=<id>`, where `<id>` is the child's **database id**
