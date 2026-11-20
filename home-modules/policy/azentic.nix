@@ -55,6 +55,21 @@ in
           CLAUDE_CONFIG_DIR = claudeDir;
           GH_CONFIG_DIR = ghDir;
         };
+        # Jira/Confluence are azentic-only, so the server lives here rather
+        # than in the shared mcpServers. OAuth via /mcp, no secret in nix.
+        # `=` form: --mcp-config is variadic and would swallow the user's args.
+        args = [
+          "--mcp-config=${
+            builtins.toFile "azentic-mcp.json" (
+              builtins.toJSON {
+                mcpServers.atlassian = {
+                  type = "http";
+                  url = "https://mcp.atlassian.com/v2/mcp";
+                };
+              }
+            )
+          }"
+        ];
       };
 
       # A config dir is also a login: share everything but the credentials,
