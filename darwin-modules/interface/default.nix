@@ -6,6 +6,8 @@
   ];
 
   config.interface.hotkeys.disable = [
+    25 # Increase contrast (Ctrl+Opt+Cmd+., i.e. Hyper+.)
+    26 # Decrease contrast (Ctrl+Opt+Cmd+,, i.e. Hyper+,)
     32 # Mission Control
     34
     33 # Application windows
