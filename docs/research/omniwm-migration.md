@@ -184,7 +184,9 @@ These settle the first-launch questions the draft listed.
    workspaces after them. Hotkeys still use the first letter.
 2. **Any action missing from `[[hotkeys]]` is unassigned.** OmniWM's own
    defaults (Option+1…) never apply, so `base.toml`'s hotkeys don't matter.
-3. **No summon.** Every workspace has a home display. `1`–`8` go to `main`.
+3. **No summon.** Every workspace has a home display. OmniWM drops
+   AeroSpace's `1`–`8` for three pinned workspaces: `1` on main, `2` on
+   secondary, `3` on tertiary. Default layout is Niri.
 4. **No display fallback chain.** A missing display falls back to the
    nearest one. Pattern lists therefore collapse to `main` (first entry is
    `main`) or `secondary` (anything else).
