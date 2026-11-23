@@ -87,6 +87,7 @@ in
             # source this first (direnv stdlib).
             export CLAUDE_CONFIG_DIR="${claudeDir}"
             export GH_CONFIG_DIR="${ghDir}"
+            dotenv_if_exists "${root}/.env"
           '';
         };
     }
