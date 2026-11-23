@@ -138,6 +138,9 @@ in
       (bind "balanceSizes" "${hyperShift}+Semicolon")
       (bind "resizeContainerPrimarySpan.shrink" "${hyper}+Minus")
       (bind "resizeContainerPrimarySpan.grow" "${hyper}+Equal")
+      # Cycle column width through containerPrimarySpanPresets (1/3, 1/2, 2/3).
+      (bind "cycleSizeForward" "${hyper}+R")
+      (bind "cycleSizeBackward" "${hyperShift}+R")
       # shortcut: opens/focuses WezTerm rather than spawning a new process
       # like AeroSpace's exec-and-forget; add a launcher entry if that matters.
       (bind "openApp.com.github.wez.wezterm" "${hyper}+Return")
