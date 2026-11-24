@@ -20,6 +20,23 @@ in
       description = "Autostart OmniWM at login";
     };
 
+    pinnedDisplays = mkOption {
+      type = types.attrsOf (types.attrsOf types.str);
+      default = { };
+      example = {
+        "1" = {
+          name = "LG SDQHD";
+          displayUUID = "3BFAFE82-945D-4DD3-8509-13EB8F3FEAD6";
+        };
+      };
+      description = ''
+        Pin a numbered workspace to one display (OmniWM `specificDisplay`
+        output: `name` plus `displayUUID`, since a name alone cannot match).
+        Unlisted numbered workspaces follow the main/secondary/tertiary roles.
+        A disconnected display falls back to the nearest connected one.
+      '';
+    };
+
     baseSettings = mkOption {
       type = types.nullOr types.path;
       default = if builtins.pathExists defaultBase then defaultBase else null;
@@ -60,6 +77,7 @@ in
           base = builtins.fromTOML (builtins.readFile cfg.baseSettings);
           ours = import ./omniwm/config.nix {
             inherit lib;
+            inherit (cfg) pinnedDisplays;
             inherit (wm) workspaces windowRules;
           };
         in

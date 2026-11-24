@@ -47,6 +47,19 @@ with lib;
         ];
       };
 
+    # Home dock: workspace 1 on the LG, 2 on the Dell (UUIDs as OmniWM
+    # records them; elsewhere these fall back to the nearest display).
+    programs.omniwm.pinnedDisplays = {
+      "1" = {
+        name = "LG SDQHD";
+        displayUUID = "3BFAFE82-945D-4DD3-8509-13EB8F3FEAD6";
+      };
+      "2" = {
+        name = "DELL U3219Q";
+        displayUUID = "607FFFEC-78F5-4315-B0F4-F7485F2361AD";
+      };
+    };
+
     programs.kanata = {
       enable = mkForce true;
 

@@ -12,6 +12,7 @@
   lib,
   workspaces,
   windowRules,
+  pinnedDisplays ? { },
 }:
 let
   hyper = "Control+Option+Command";
@@ -26,10 +27,17 @@ let
     "secondary"
     "tertiary"
   ];
-  pinned = lib.imap1 (i: role: {
-    name = toString i;
-    display = role;
-  }) roles;
+  pinned = lib.imap1 (
+    i: role:
+    let
+      name = toString i;
+    in
+    {
+      inherit name;
+      display = role;
+      output = pinnedDisplays.${name} or null;
+    }
+  ) roles;
   lettered = builtins.filter (ws: !isNumeric ws.name) workspaces;
   owned = pinned ++ lettered;
 
@@ -72,7 +80,14 @@ let
     {
       id = uuidOf ws.name;
       name = toString numberOf.${ws.name};
-      monitorAssignment = monitorAssignment ws.display;
+      monitorAssignment =
+        if ws.output or null != null then
+          {
+            type = "specificDisplay";
+            inherit (ws) output;
+          }
+        else
+          monitorAssignment ws.display;
       layoutType = "default";
     }
     // lib.optionalAttrs (!isNumeric ws.name) { displayName = ws.name; };
@@ -114,6 +129,14 @@ let
 in
 {
   general.defaultLayoutType = "niri";
+
+  # Width presets for cycleSize* (Hyper+R); 1.0 fills the display.
+  niri.containerPrimarySpanPresets = [
+    (1.0 / 3)
+    0.5
+    (2.0 / 3)
+    1.0
+  ];
 
   # Keep the plain macOS menu bar: no workspace bar (it can force menu-bar
   # auto-hide) and no menu-bar icon concealment.
