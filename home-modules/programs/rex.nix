@@ -87,7 +87,7 @@ in
   options.programs.rex = {
     app = mkOption {
       type = types.str;
-      default = "/Applications/Rex Beta.app";
+      default = "/Applications/Rex.app";
       description = ''
         Rex application bundle, used when {option}`programs.rex.package` is
         null (the Macs, where the app is installed by hand, not by Nix). The
