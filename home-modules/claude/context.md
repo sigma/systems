@@ -91,6 +91,10 @@ the front-end is my choice.
   means it's done.
 - Never leave a found issue only in a summary: fix it if cheap and in scope, else
   file a ticket linked from the work (or comment on an existing one it constrains).
+- Triage a ticket you file in the same step; don't leave it for me to trigger.
+  When nothing is left for me to decide, file it with its agent brief and
+  `ready-for-agent`. Otherwise use `needs-triage`, with the open question named
+  in the body.
 - Do unambiguous cleanup without asking (a stale status line, a box already
   done, a leftover scratch file), then say what you did. Ask only when the
   fix is a judgement call or outward-facing.
@@ -123,6 +127,8 @@ the front-end is my choice.
   `gh api --method POST repos/<o>/<r>/issues/<n>/dependencies/blocked_by
   -F issue_id=<id>` (database id again; it works across repos). The prose may stay,
   but it is not the link.
+  A PR cannot be a blocker (422 "Target issue may only be an issue"): link the
+  issue it closes.
 - Read an existing epic and one of its children before filing a new one. Their
   shape is the convention; a second parallel one is churn. If the repo has only
   markdown linkage, add the native link and leave the prose as it reads.
