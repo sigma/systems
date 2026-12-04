@@ -1,13 +1,13 @@
-# Renders the window-manager-neutral data (programs.windowManager) into the
-# parts of OmniWM's settings.toml we own. The rest of the strict schema comes
-# from base.toml (see ../omniwm.nix).
+# Renders the window-manager-neutral data (programs.windowManager) into
+# OmniWM's settings.luau (`settings`) and init.luau `omniwm.rule` calls
+# (`rules`). See ../omniwm.nix.
 #
 # Schema facts below were read from OmniWM v0.8.0 sources:
 # - workspace `name` must be a positive integer; letters go in `displayName`.
 # - `switchWorkspace.N` / `moveToWorkspace.N` target workspace name N+1.
 # - every action missing from `hotkeys` is unassigned, so OmniWM's own
 #   defaults (Option+1…) never apply.
-# - `[[appRules]]` require `bundleId`.
+# - rules require `bundleId`.
 {
   lib,
   workspaces,
@@ -54,7 +54,8 @@ let
       h = builtins.hashString "md5" "omniwm-workspace-${name}";
       s = start: len: builtins.substring start len h;
     in
-    "${s 0 8}-${s 8 4}-${s 12 4}-${s 16 4}-${s 20 12}";
+    # Upper case, as OmniWM writes them back.
+    lib.toUpper "${s 0 8}-${s 8 4}-${s 12 4}-${s 16 4}-${s 20 12}";
 
   # shortcut: OmniWM takes one display role per workspace, with no fallback
   # chain, so AeroSpace pattern lists collapse to their first role, or to
@@ -128,10 +129,13 @@ let
   arrow = dir: "${lib.toUpper (builtins.substring 0 1 dir)}${builtins.substring 1 10 dir} Arrow";
 in
 {
-  general.defaultLayoutType = "niri";
+  # Name-only AeroSpace rules (no appId) have no OmniWM equivalent.
+  rules = map renderRule (builtins.filter (rule: rule.appId != null) windowRules);
+
+  settings.general.defaultLayoutType = "niri";
 
   # Width presets for cycleSize* (Hyper+R); 1.0 fills the display.
-  niri.containerPrimarySpanPresets = [
+  settings.niri.containerPrimarySpanPresets = [
     (1.0 / 3)
     0.5
     (2.0 / 3)
@@ -140,15 +144,12 @@ in
 
   # Keep the plain macOS menu bar: no workspace bar (it can force menu-bar
   # auto-hide) and no menu-bar icon concealment.
-  hiddenBar.enabled = false;
-  workspaceBar.enabled = false;
+  settings.hiddenBar.enabled = false;
+  settings.workspaceBar.enabled = false;
 
-  workspaces = map renderWorkspace owned;
+  settings.workspaces = map renderWorkspace owned;
 
-  # Name-only AeroSpace rules (no appId) have no OmniWM equivalent.
-  appRules = map renderRule (builtins.filter (rule: rule.appId != null) windowRules);
-
-  hotkeys =
+  settings.hotkeys =
     workspaceHotkeys
     ++ map (dir: bind "focus.${dir}" "${hyper}+${arrow dir}") directions
     ++ map (dir: bind "move.${dir}" "${hyperShift}+${arrow dir}") directions

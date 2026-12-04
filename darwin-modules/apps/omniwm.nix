@@ -8,7 +8,12 @@ with lib;
 let
   cfg = config.programs.omniwm;
   wm = config.programs.windowManager;
-  defaultBase = ./omniwm/base.toml;
+  ours = import ./omniwm/config.nix {
+    inherit lib;
+    inherit (cfg) pinnedDisplays;
+    inherit (wm) workspaces windowRules;
+  };
+  toLua = generators.toLua { };
 in
 {
   options.programs.omniwm = {
@@ -37,15 +42,6 @@ in
       '';
     };
 
-    baseSettings = mkOption {
-      type = types.nullOr types.path;
-      default = if builtins.pathExists defaultBase then defaultBase else null;
-      description = ''
-        Complete settings.toml written by OmniWM itself (its schema is strict:
-        one missing key rejects the file). Our workspaces, rules and hotkeys
-        are merged on top. When null, no settings file is managed.
-      '';
-    };
   };
 
   config = mkIf cfg.enable {
@@ -53,7 +49,7 @@ in
     # Monitoring grants across upgrades.
     homebrew.casks = [ "omniwm" ];
 
-    # OmniWM's login item is macOS-managed, not in settings.toml.
+    # OmniWM's login item is macOS-managed, not in settings.luau.
     launchd.user.agents.omniwm = mkIf cfg.autostart {
       serviceConfig = {
         ProgramArguments = [
@@ -65,29 +61,14 @@ in
       };
     };
 
-    warnings = optional (cfg.autostart && cfg.baseSettings == null) ''
-      programs.omniwm: no darwin-modules/apps/omniwm/base.toml yet, so OmniWM
-      runs with its own defaults (no Hyper bindings). Launch it once and copy
-      ~/.config/omniwm/settings.toml there.
-    '';
+    # OmniWM >= 0.9 reads Luau. Omitted settings keep their defaults, but a
+    # list we supply replaces the default list.
+    user.xdg.configFile."omniwm/settings.luau".text = "return ${toLua ours.settings}\n";
 
-    user.xdg.configFile."omniwm/settings.toml" = mkIf (cfg.baseSettings != null) {
-      source =
-        let
-          base = builtins.fromTOML (builtins.readFile cfg.baseSettings);
-          ours = import ./omniwm/config.nix {
-            inherit lib;
-            inherit (cfg) pinnedDisplays;
-            inherit (wm) workspaces windowRules;
-          };
-        in
-        (pkgs.formats.toml { }).generate "omniwm-settings.toml" (
-          recursiveUpdate base ours
-          // {
-            # Keep OmniWM's built-in min-size rules; ours add placement.
-            appRules = base.appRules or [ ] ++ ours.appRules;
-          }
-        );
-    };
+    # Rules go in init.luau so OmniWM's default appRules (minimum sizes for
+    # Chrome, Ghostty, …) stay in effect alongside ours.
+    user.xdg.configFile."omniwm/init.luau".text = concatMapStrings (
+      rule: "omniwm.rule ${toLua rule}\n"
+    ) ours.rules;
   };
 }

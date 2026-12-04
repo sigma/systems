@@ -1,6 +1,7 @@
 # Proposal: OmniWM as a parallel window manager to AeroSpace
 
-Status: steps 1–2 implemented 2026-11-20; awaiting `base.toml` and the trial.
+Status: steps 1–3 done; `ash` runs OmniWM. Since v0.9.0 the config is Luau
+(see [Luau config since v0.9.0](#luau-config-since-v090)).
 
 ## Goal
 
@@ -146,19 +147,29 @@ under `programs.aerospace.*` and five policy files write to it. Proposal:
    app, then launch the other. `backend` only decides which one autostarts,
    and whether JankyBorders runs.
 
-### Rendering settings.toml with a strict schema
+### Rendering settings.toml with a strict schema (v0.8, superseded)
 
-One missing required key rejects the whole file. We do not hand-write the
-full schema. Instead:
+Up to v0.8 one missing key rejected the whole file, so a GUI-written
+`base.toml` was checked in and our keys merged on top. v0.9.0 replaced this;
+see below.
 
-1. Launch OmniWM once and let the GUI write a default `settings.toml`.
-2. Check that file in as `omniwm/base.toml`.
-3. In Nix: `lib.recursiveUpdate (builtins.fromTOML base) ours`, rendered with
-   `pkgs.formats.toml`. Here `ours` holds `hotkeys`, `workspaces`,
-   `appRules`, `monitors`, `borders` and `general.defaultLayoutType`.
+### Luau config since v0.9.0
 
-The base file also gives the exact hotkey action ids, which the docs do not
-fully list. Bump `base.toml` with each cask upgrade (schema version).
+OmniWM 0.9.0 reads `~/.config/omniwm/settings.luau` (one returned table) and
+an optional `init.luau` (code: rules, key modes, commands, events). Omitted
+settings keep their defaults, so no base file is needed. Unknown keys or
+retired hotkey ids still reject the whole file, and a list we supply (such as
+`appRules`) replaces the default list.
+
+Nix renders both files with `lib.generators.toLua`:
+
+- `settings.luau`: `general.defaultLayoutType`, Niri presets, bar switches,
+  `workspaces` and `hotkeys`.
+- `init.luau`: one `omniwm.rule { … }` per window rule, so the 13 default
+  minimum-size `appRules` stay in effect without copying them.
+
+Settings changed in the GUI do not persist: both files are read-only
+store symlinks. Copy a change you want to keep into the Nix source.
 
 ### Migration path
 
@@ -197,11 +208,8 @@ These settle the first-launch questions the draft listed.
 
 ## Remaining steps
 
-1. Rebuild (installs the `omniwm` cask), quit AeroSpace, launch OmniWM once
-   and grant Accessibility and Input Monitoring.
-2. Copy the `~/.config/omniwm/settings.toml` it writes to
-   `darwin-modules/apps/omniwm/base.toml`, then delete the original so
-   home-manager can own the path. Rebuild.
-3. Set `programs.windowManager.backend = "omniwm"` on `ash` for the trial.
-4. Check "Displays have separate Spaces": OmniWM needs it ON. If AeroSpace
+Steps 1–3 (install, grant permissions, `backend = "omniwm"` on `ash`) are
+done. "Displays have separate Spaces" is ON on `ash` (`spans-displays` unset).
+
+1. Check "Displays have separate Spaces": OmniWM needs it ON. If AeroSpace
    misbehaves with it ON, switching backends also means flipping it.
