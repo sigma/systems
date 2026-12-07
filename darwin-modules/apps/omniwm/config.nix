@@ -129,8 +129,14 @@ let
   arrow = dir: "${lib.toUpper (builtins.substring 0 1 dir)}${builtins.substring 1 10 dir} Arrow";
 in
 {
-  # Name-only AeroSpace rules (no appId) have no OmniWM equivalent.
-  rules = map renderRule (builtins.filter (rule: rule.appId != null) windowRules);
+  # Name-only AeroSpace rules (no appId) have no OmniWM equivalent, and
+  # OmniWM rejects the whole init.luau over one bundle ID outside its format
+  # (IPCRuleValidator.bundleIdError, v0.9.0), e.g. NI's "…Maschine 2".
+  rules = map renderRule (
+    builtins.filter (
+      rule: rule.appId != null && builtins.match "[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*" rule.appId != null
+    ) windowRules
+  );
 
   settings.general.defaultLayoutType = "niri";
 
