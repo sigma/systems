@@ -92,9 +92,11 @@ the front-end is my choice.
   (`-F`: the numbers must be integers). Add a PR on top with
   `POST repos/<o>/<r>/stacks/<stack>/add -F 'pull_requests[]=<n>'`.
   Not a `gh` extension. A 422 saying the PRs "are already part of a stack"
-  means it's done. A stacked PR refuses `gh pr merge` and the REST merge
-  (403): merge it with `PUT repos/<o>/<r>/pulls/<n>/merge-async`, then poll
-  `GET .../merge-async/<uuid>`. GitHub rebases the PR above onto the base.
+  means it's done. Merge a stack as one unit, never one PR at a time:
+  `PUT repos/<o>/<r>/pulls/<top>/merge-async` on the **top** PR, once every
+  PR in the stack is green, merges it and everything beneath it atomically.
+  Then poll `GET .../merge-async/<uuid>`. `gh pr merge` and the REST merge
+  refuse a stacked PR (403).
 - Never leave a found issue only in a summary: fix it if cheap and in scope, else
   file a ticket linked from the work (or comment on an existing one it constrains).
 - Triage a ticket you file in the same step; don't leave it for me to trigger.
