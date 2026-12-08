@@ -75,6 +75,10 @@ the front-end is my choice.
 - Fix forward (`jj restore`, `jj squash`, recreate the bookmark): the op log is
   shared with every workspace, so `jj undo` and `jj op restore` act on other
   sessions' operations.
+- Take in `main` by rebasing unpushed work onto `main@origin`, never by merging
+  `main` into a branch: a "merge main into…" commit muddies every stacked PR's
+  diff. Squash `wip` commits into one commit per ticket before pushing; never push
+  a wip commit. A pushed PR branch is rewritten only with my approval.
 - Push bookmark deletions by name (`jj git push -b <name>`), never
   `--deleted`: it pushes every pending deletion, including other sessions'.
 
