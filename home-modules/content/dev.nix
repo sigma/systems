@@ -30,7 +30,7 @@ lib.mkIf config.features.dev.enable {
     # languages
     go
     python3
-    toolbox.lean
+    toolbox.lean-toolchain
     poetry
     black
     (fenix.complete.withComponents [

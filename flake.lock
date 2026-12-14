@@ -978,11 +978,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1793436792,
-        "narHash": "sha256-HE1FwaQ+ISbcrltzhz49gJrnF73CV4RveT2rGwwla/I=",
+        "lastModified": 1797196211,
+        "narHash": "sha256-BWED/B3ldR++Dv+XjcTpBZwkPgSpFF4CeaVVU7Y7BYQ=",
         "owner": "firefly-engineering",
         "repo": "toolbox",
-        "rev": "d33964f7d5e63b0cef3ba7e1acb963f7b849e6f7",
+        "rev": "2d0b79976247ff66faf04c4f3179faf4ad3340eb",
         "type": "github"
       },
       "original": {
