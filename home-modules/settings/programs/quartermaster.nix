@@ -23,6 +23,14 @@
       path = "~/.config/nix";
       workspace = "nix";
     };
+    # The key lives in this mac's Keychain (service quartermaster-linear-firefly-engineering), read without a prompt so bosun can run unattended.
+    settings.linear.firefly-engineering.api_key_command = [
+      "security"
+      "find-generic-password"
+      "-s"
+      "quartermaster-linear-firefly-engineering"
+      "-w"
+    ];
     settings.tiers = {
       default = "claude";
       basic-implementation = "glm";
