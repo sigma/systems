@@ -61,6 +61,12 @@ with lib;
           export SSH_AUTH_SOCK=${secretiveSocket}
         '';
       };
+
+      # launchd hands bosun the system agent, which has no keys, so its jj commits fail to sign.
+      # shortcut: drop once the bosun module takes extra environment variables (firefly-engineering/quartermaster#288).
+      launchd.agents.bosun.config.EnvironmentVariables.SSH_AUTH_SOCK =
+        mkIf config.home-manager.users.${user.login}.programs.quartermaster.bosun.enable
+          secretiveSocket;
     };
   };
 }
