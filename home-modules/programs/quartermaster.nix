@@ -73,6 +73,20 @@ in
       interval = 300;
       # launchd's PATH has no worklog. shortcut: drop once the module sets it (firefly-engineering/quartermaster#265).
       settings.worklog.command = lib.getExe config.programs.quartermaster.worklog.package;
+      settings.dispatch = {
+        max = 3;
+        max_in_review = 3;
+      };
+      # shortcut: tier until tierless dispatch (quartermaster#267); complex-implementation is
+      # unlisted in [tiers], so it routes to default = claude. Org-wide coverage waits on quartermaster#266.
+      settings.projects =
+        lib.genAttrs [ "firefly-engineering/quartermaster" "firefly-engineering/playpen" ]
+          (_: {
+            dispatch = {
+              tier = "complex-implementation";
+              max = 1;
+            };
+          });
     };
   };
 
