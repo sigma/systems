@@ -63,7 +63,21 @@ in
 
     # OmniWM >= 0.9 reads Luau. Omitted settings keep their defaults, but a
     # list we supply replaces the default list.
-    user.xdg.configFile."omniwm/settings.luau".text = "return ${toLua ours.settings}\n";
+    # Copied, not linked: OmniWM writes UI toggles (Keep Awake, …) back to
+    # this file, which a read-only store symlink refuses. Each activation
+    # resets it to the generated content.
+    user.home.activation.omniwmSettings =
+      let
+        settingsFile = pkgs.writeText "omniwm-settings.luau" "return ${toLua ours.settings}\n";
+      in
+      # A raw DAG entry: lib.hm (entryAfter) only exists inside home-manager modules.
+      {
+        after = [ "linkGeneration" ];
+        before = [ ];
+        data = ''
+          run install -D -m 644 ${settingsFile} "$HOME/.config/omniwm/settings.luau"
+        '';
+      };
 
     # Rules go in init.luau so OmniWM's default appRules (minimum sizes for
     # Chrome, Ghostty, …) stay in effect alongside ours.
