@@ -155,6 +155,13 @@ in
 
   settings.workspaces = map renderWorkspace owned;
 
+  # Percent of the display's visible frame; OmniWM defaults to 50 x 50, centered.
+  settings.quakeTerminal = {
+    enabled = true;
+    widthPercent = 80;
+    heightPercent = 80;
+  };
+
   settings.hotkeys =
     workspaceHotkeys
     ++ map (dir: bind "focus.${dir}" "${hyper}+${arrow dir}") directions
@@ -174,5 +181,7 @@ in
       # shortcut: opens/focuses WezTerm rather than spawning a new process
       # like AeroSpace's exec-and-forget; add a launcher entry if that matters.
       (bind "openApp.com.github.wez.wezterm" "${hyper}+Return")
+      # Replaces OmniWM's default Option+`, dropped with the default list.
+      (bind "toggleQuakeTerminal" "${hyper}+Grave")
     ];
 }
