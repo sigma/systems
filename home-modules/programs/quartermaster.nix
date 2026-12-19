@@ -2,16 +2,12 @@
 # Its MCP server is registered in claude-code.nix, its skill in agentSkills.nix.
 # Projects are found by convention, not listed here (quartermaster#56).
 {
-  config,
   lib,
   machine,
   pkgs,
   user,
   ...
 }:
-let
-  bosun = config.programs.quartermaster.bosun;
-in
 {
   programs.quartermaster = {
     worklog = {
@@ -71,37 +67,19 @@ in
     bosun = {
       enable = machine.features.mac;
       interval = 300;
-      # launchd's PATH has no worklog. shortcut: drop once the module sets it (firefly-engineering/quartermaster#265).
-      settings.worklog.command = lib.getExe config.programs.quartermaster.worklog.package;
+      # claude comes from homebrew, which launchd's PATH lacks (the claude-login ritual calls it).
+      extraPath = [ "/opt/homebrew/bin" ];
       settings.dispatch = {
         max = 3;
         max_in_review = 3;
       };
-      # shortcut: tier until tierless dispatch (quartermaster#267); complex-implementation is
-      # unlisted in [tiers], so it routes to default = claude. Org-wide coverage waits on quartermaster#266.
+      # Org-wide coverage waits on quartermaster#266.
       settings.projects =
         lib.genAttrs [ "firefly-engineering/quartermaster" "firefly-engineering/playpen" ]
           (_: {
-            dispatch = {
-              tier = "complex-implementation";
-              max = 1;
-            };
+            dispatch.max = 1;
           });
     };
   };
 
-  # launchd's PATH lacks the profile, so the claude-login check cannot find claude and bosun
-  # would hold the claude harness. shortcut: drop once the module sets it (firefly-engineering/quartermaster#265).
-  launchd.agents.bosun.config.EnvironmentVariables.PATH =
-    lib.mkIf (bosun.enable && pkgs.stdenv.isDarwin)
-      (
-        lib.concatStringsSep ":" [
-          "${config.home.profileDirectory}/bin"
-          "/opt/homebrew/bin"
-          "/usr/bin"
-          "/bin"
-          "/usr/sbin"
-          "/sbin"
-        ]
-      );
 }
