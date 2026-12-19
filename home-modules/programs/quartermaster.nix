@@ -17,12 +17,11 @@
       # A personal routing choice, not quartermaster's default: stated in full so upstream default changes can't move it.
       settings.harness = {
         claude.kind = "claude";
-        glm = {
-          kind = "omp";
-          args = [
-            "--model"
-            "zai/glm-5.3"
-          ];
+        # Google AI Pro: agy's default (Gemini) model; pool is the `agy usage --json` group bosun paces.
+        agy = {
+          kind = "antigravity";
+          command = "agy";
+          pool = "Gemini Models";
         };
       };
       # This checkout is off the <root>/<owner>/<repo> convention; `to=nix` sends land here.
@@ -40,8 +39,8 @@
       ];
       settings.tiers = {
         default = "claude";
-        basic-implementation = "glm";
-        refactoring = "glm";
+        basic-implementation = "agy";
+        refactoring = "agy";
       };
       # Surface a lapsing claude login before dispatch stalls on it (quartermaster docs/rituals.md).
       # jq by store path: bosun's launchd agent has no profile PATH.
