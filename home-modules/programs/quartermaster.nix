@@ -2,6 +2,7 @@
 # Its MCP server is registered in claude-code.nix, its skill in agentSkills.nix.
 # Projects are found by convention, not listed here (quartermaster#56).
 {
+  config,
   lib,
   machine,
   pkgs,
@@ -81,4 +82,15 @@
     };
   };
 
+  # Feed the claude account's usage to quartermaster's quota cache (bosun paces it, the dashboard
+  # shows it). The account is `claude`: the claude harness sets none, so it defaults to its kind.
+  # Backgrounded with output dropped, so a failing record never breaks or slows the status line.
+  programs.claudeStatusline.segments = lib.mkIf config.programs.quartermaster.worklog.enable [
+    {
+      priority = 0;
+      text = ''
+        printf '%s' "$input" | ${lib.getExe config.programs.quartermaster.worklog.package} quota record --account claude >/dev/null 2>&1 &
+      '';
+    }
+  ];
 }
