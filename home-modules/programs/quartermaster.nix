@@ -75,9 +75,18 @@
         max = 3;
         max_in_review = 3;
       };
-      # Org-wide coverage waits on quartermaster#266.
+      # Every unarchived firefly-engineering repo (owner wildcard), plus these sigma repos;
+      # max is per repo, the [dispatch] max bounds the total.
       settings.projects =
-        lib.genAttrs [ "firefly-engineering/quartermaster" "firefly-engineering/playpen" ]
+        lib.genAttrs
+          [
+            "firefly-engineering/*"
+            "sigma/integral"
+            "sigma/callctl"
+            "sigma/sd-mux"
+            "sigma/infra"
+            "sigma/okf-tools"
+          ]
           (_: {
             dispatch.max = 1;
           });
