@@ -38,6 +38,8 @@
         "quartermaster-linear-firefly-engineering"
         "-w"
       ];
+      # tuicr ships in the toolbox's vcs-toolchain bundle; by store path, as agents' PATH may lack it.
+      settings.review.command = [ "${pkgs.toolbox.vcs-toolchain}/bin/tuicr" ];
       settings.tiers = {
         default = "claude";
         basic-implementation = "agy";
