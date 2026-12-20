@@ -252,6 +252,13 @@ in
       package = mkIf (cfg.claude-code.linux.package != null) (mkDefault cfg.claude-code.linux.package);
     };
 
+    # The cask links a bare claude into /opt/homebrew/bin, which fish puts ahead of the profile
+    # (darwin-modules/system.nix), so `claude` would skip the wrapper's plugins and MCP servers.
+    # Put the wrapper's bin (claude alone) first, leaving the rest of the order alone.
+    programs.fish.interactiveShellInit = mkIf (isDarwin && cfg.claude-code.enable) (mkAfter ''
+      fish_add_path --path --move ${config.programs.claude-code.finalPackage}/bin
+    '');
+
     home.packages =
       optionals (!isDarwin) (
         mapAttrsToList (_: a: a.linux.package) (removeAttrs installed [ "claude-code" ])
