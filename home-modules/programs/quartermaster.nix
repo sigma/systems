@@ -75,8 +75,8 @@
       # claude comes from homebrew, which launchd's PATH lacks (the claude-login ritual calls it).
       extraPath = [ "/opt/homebrew/bin" ];
       settings.dispatch = {
-        max = 3;
-        max_in_review = 3;
+        max = 5;
+        max_in_review = 10;
       };
       # Every unarchived firefly-engineering repo (owner wildcard), plus these sigma repos;
       # max is per repo, the [dispatch] max bounds the total.
@@ -91,7 +91,7 @@
             "sigma/okf-tools"
           ]
           (_: {
-            dispatch.max = 1;
+            dispatch.max = 3;
           });
     };
   };
