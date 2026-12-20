@@ -725,11 +725,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797757332,
-        "narHash": "sha256-Iq/YlSPt9D98QIemMP68mXi6GjeyhOYZ6+eCZ63IGFc=",
+        "lastModified": 1797760880,
+        "narHash": "sha256-kTBoSCsWTs6xGKtwRZXM1g5iwCAUFRTMwvJdnGIzmjQ=",
         "owner": "firefly-engineering",
         "repo": "quartermaster",
-        "rev": "4fa1dc2943a9c59d6da195fa2b8cad2fa63b5454",
+        "rev": "fe9b2b9ff3be197fc15c27da7f8467a4a79310f3",
         "type": "github"
       },
       "original": {

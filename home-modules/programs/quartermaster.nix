@@ -23,6 +23,9 @@
           kind = "antigravity";
           command = "agy";
           pool = "Gemini Models";
+          # A fresh dispatch adds its checkout to agy's trustedWorkspaces, so agy doesn't stall on the
+          # folder-trust prompt; refresh removes it with the checkout.
+          trust_file = "~/.gemini/antigravity-cli/settings.json";
         };
       };
       # This checkout is off the <root>/<owner>/<repo> convention; `to=nix` sends land here.
