@@ -635,6 +635,34 @@
         "type": "github"
       }
     },
+    "playpen": {
+      "inputs": {
+        "nix-pins": [
+          "nix-pins"
+        ],
+        "nixpkgs": [
+          "playpen",
+          "nix-pins",
+          "nixpkgs"
+        ],
+        "toolbox": [
+          "toolbox"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797970562,
+        "narHash": "sha256-SpQMtxWNLqtSf7Qmy/JFkiJu3GAw+F8bI+Cyi2lj7zc=",
+        "owner": "firefly-engineering",
+        "repo": "playpen",
+        "rev": "133702f3109daee12221b886f58f7ff9f6297d81",
+        "type": "github"
+      },
+      "original": {
+        "owner": "firefly-engineering",
+        "repo": "playpen",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks-nix": {
       "inputs": {
         "flake-compat": [
@@ -725,11 +753,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797793465,
-        "narHash": "sha256-ikqHIZRlor8wVhZnPO/LOoIOMCw99hHWI2D/xEl8zzE=",
+        "lastModified": 1797973462,
+        "narHash": "sha256-Sfqzj7S43dfUNMRO0x0mBTyAiP27Ga5pRo0Wof1QD1k=",
         "owner": "firefly-engineering",
         "repo": "quartermaster",
-        "rev": "2dea766b5b69cba90ed3e820d0594b00c05a156b",
+        "rev": "c6d22d9bc86b52b3e55ebaaa0e5057c69b6b275c",
         "type": "github"
       },
       "original": {
@@ -835,6 +863,7 @@
         ],
         "noctalia": "noctalia",
         "nvf": "nvf",
+        "playpen": "playpen",
         "pre-commit-hooks-nix": [
           "nix-pins",
           "pre-commit-hooks-nix"

@@ -23,6 +23,7 @@
   # example: pkg = inputs.FOO.packages.${final.stdenv.system}.default;
   (final: prev: {
     inherit (inputs.home-manager.packages.${final.stdenv.system}) home-manager;
+    playpen = inputs.playpen.packages.${final.stdenv.system}.playpen;
     quartermaster-skills = inputs.quartermaster.packages.${final.stdenv.system}.skills;
     zed-editor = inputs.zed.packages.${final.stdenv.system}.default;
   })

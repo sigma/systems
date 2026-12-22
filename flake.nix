@@ -106,6 +106,11 @@
     quartermaster.inputs.nix-pins.follows = "nix-pins";
     quartermaster.inputs.toolbox.follows = "toolbox";
 
+    # playpen: the sandbox quartermaster's unattended claude runs go in (quartermaster ADR 0025).
+    playpen.url = "github:firefly-engineering/playpen";
+    playpen.inputs.nix-pins.follows = "nix-pins";
+    playpen.inputs.toolbox.follows = "toolbox";
+
     # Niri
     noctalia.url = "github:noctalia-dev/noctalia-shell";
     noctalia.inputs.nixpkgs.follows = "nixpkgs";
