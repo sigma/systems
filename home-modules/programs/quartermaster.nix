@@ -9,6 +9,14 @@
   user,
   ...
 }:
+let
+  # Read-only grants that make Xcode's tools and the macOS SDK usable inside a sandbox (playpen's
+  # docs/install.md): the bundle, and the host's record that its license was accepted.
+  xcodeGrants = [
+    "/Applications/Xcode.app"
+    "/Library/Preferences/com.apple.dt.Xcode.plist"
+  ];
+in
 {
   programs.quartermaster = {
     worklog = {
@@ -19,13 +27,19 @@
       settings.harness = {
         claude = {
           kind = "claude";
-          # Homebrew's binary, by path. bosun's PATH finds the profile's claude first, a bash wrapper
-          # that adds plugin directories: playpen grants a run its program, not what a wrapper execs.
-          command = "/opt/homebrew/bin/claude";
+          # Unsandboxed agents (session dispatches, spawned sends) run my usual claude: the wrapper
+          # that adds the plugin directories, so they have the worklog tools (quartermaster#532).
+          # By its profile path, not its store path: the wrapper holds the worklog MCP server's
+          # arguments, which name this very file, so the store path would be a cycle.
+          command = "${config.home.profileDirectory}/bin/claude";
+          # Sandboxed launches take Homebrew's binary, by path: playpen grants a run its program,
+          # not what a wrapper execs.
+          sandbox_command = "/opt/homebrew/bin/claude";
           # Every fresh dispatch runs inside playpen (quartermaster ADR 0025). The profile inside has
           # none of my settings, so the permission mode comes from here, for sandboxed launches only.
           sandbox = "playpen";
           sandbox_args = [ "--dangerously-skip-permissions" ];
+          sandbox_toolchain = xcodeGrants;
         };
         # Google AI Pro: agy's default (Gemini) model.
         agy = {
@@ -35,7 +49,7 @@
           # `agy` is a launcher: its real binary lives in the Caskroom, granted read-only.
           sandbox = "playpen";
           sandbox_args = [ "--dangerously-skip-permissions" ];
-          sandbox_toolchain = [ "/opt/homebrew/Caskroom/antigravity-cli" ];
+          sandbox_toolchain = [ "/opt/homebrew/Caskroom/antigravity-cli" ] ++ xcodeGrants;
           # A fresh dispatch adds its checkout to agy's trustedWorkspaces, so agy doesn't stall on the
           # folder-trust prompt; refresh removes it with the checkout.
           trust_file = "~/.gemini/antigravity-cli/settings.json";
@@ -59,8 +73,22 @@
               | ${pkgs.jq}/bin/jq -Rc '{token: ., expires_at: (now + 3600 | todate)}'
           '')
         ];
+        # The usage endpoint's token (quartermaster#393): the host login's, read-only and never
+        # refreshed (a refresh would rotate Claude Code's own login). The minter fails on a lapsed
+        # token, so quartermaster falls back to the last kept reading until `claude` runs again.
+        token_command = [
+          (pkgs.writeShellScript "claude-usage-token" ''
+            set -euo pipefail
+            printf '%s' '{"version":1,"route":{"host":"api.anthropic.com","path_prefix":"/"},"scope":null}' \
+              | ${pkgs.playpen}/bin/playpen-minter-anthropic host-login \
+              | ${pkgs.jq}/bin/jq -er .token
+          '')
+        ];
       };
       # This checkout is off the <root>/<owner>/<repo> convention; `to=nix` sends land here.
+      # toolbox's own devshell is a devenv shell, which cannot be built without its root directory:
+      # a sandboxed run there takes the canned base shell. No nix inside, so CI checks its changes.
+      settings.projects."firefly-engineering/toolbox".sandbox_devshell = [ "base" ];
       settings.projects."sigma/systems" = {
         path = "~/.config/nix";
         workspace = "nix";
@@ -79,12 +107,18 @@
       };
       # The devshell a sandboxed run gets when its project has no flake (quartermaster#455): toolbox's
       # canned shells, picked by a marker file at the root of trunk; `base` when none matches.
+      # `base` also joins every run, behind the project's own tools: a devshell with no git or jj
+      # leaves its worker unable to commit (quartermaster#472).
       settings.sandbox_devshell =
         lib.mapAttrs
-          (name: markers: {
-            flake = "github:firefly-engineering/toolbox#${name}";
-            inherit markers;
-          })
+          (
+            name: markers:
+            {
+              flake = "github:firefly-engineering/toolbox#${name}";
+              inherit markers;
+            }
+            // lib.optionalAttrs (name == "base") { always = true; }
+          )
           {
             go = [ "go.mod" ];
             python = [ "pyproject.toml" ];
@@ -111,6 +145,21 @@
               harness = "agy";
               # The `agy usage --json` group bosun paces.
               pool = "Gemini Models";
+            }
+          ];
+        }
+        {
+          # agy's other quota: work spills here from Gemini before it reaches the Claude
+          # subscription. Tiers whose minimum is claude-default never land on it.
+          name = "agy-opus";
+          channels = [
+            {
+              harness = "agy";
+              args = [
+                "--model"
+                "claude-opus-5-5-high"
+              ];
+              pool = "Claude and GPT models";
             }
           ];
         }
@@ -147,16 +196,27 @@
     # settings name projects with `dispatch`/`auto_merge`.
     bosun = {
       enable = machine.features.mac;
-      interval = 300;
+      # Adaptive pace (launchd): the timer fires every probeInterval, mostly as a local-only probe;
+      # a full tick runs on a wake, every activeInterval for activeHold after a change, else every
+      # idleInterval. Seconds.
+      probeInterval = 30;
+      activeInterval = 60;
+      idleInterval = 300;
+      activeHold = 900;
       # claude comes from homebrew, which launchd's PATH lacks (the claude-login ritual calls it).
       # nix too: a sandboxed dispatch builds the project's devshell closure with it.
       extraPath = [
         "/opt/homebrew/bin"
         "/nix/var/nix/profiles/default/bin"
       ];
+      # The same token command as the worklog's, so a hold and the dashboard read alike.
+      settings.account.claude.token_command =
+        config.programs.quartermaster.worklog.settings.account.claude.token_command;
       settings.dispatch = {
         max = 5;
         max_in_review = 10;
+        # An event when a ready issue stays skipped this long for an unexpected reason.
+        stale_after = "30m";
       };
       # Every unarchived firefly-engineering repo (owner wildcard), plus these sigma repos;
       # max is per repo, the [dispatch] max bounds the total.
@@ -170,9 +230,21 @@
             "sigma/infra"
             "sigma/okf-tools"
           ]
-          (_: {
-            dispatch.max = 3;
-          });
+          # bosun triages the new issues of every firefly-engineering repository (quartermaster#492).
+          # turnkey is left out below, with its dispatch.
+          (
+            name:
+            {
+              dispatch.max = 3;
+            }
+            // lib.optionalAttrs (name == "firefly-engineering/*") { triage = true; }
+          )
+        // {
+          # No dispatch to turnkey for now: its devshell is a devenv shell that cannot be built for
+          # the sandbox, so every tick failed on its batch. An explicit table wins over the
+          # wildcard whole, and this one opts into nothing.
+          "firefly-engineering/turnkey" = { };
+        };
     };
   };
 

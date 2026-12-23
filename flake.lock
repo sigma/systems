@@ -650,11 +650,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797970562,
-        "narHash": "sha256-SpQMtxWNLqtSf7Qmy/JFkiJu3GAw+F8bI+Cyi2lj7zc=",
+        "lastModified": 1798103855,
+        "narHash": "sha256-VIAzD5iA1vnArGv9LZore4/d5nmz6h0eK2Qd02M4g/E=",
         "owner": "firefly-engineering",
         "repo": "playpen",
-        "rev": "133702f3109daee12221b886f58f7ff9f6297d81",
+        "rev": "403814dc82a29afd384c14f59d40967bb2c938cc",
         "type": "github"
       },
       "original": {
@@ -753,11 +753,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797973462,
-        "narHash": "sha256-Sfqzj7S43dfUNMRO0x0mBTyAiP27Ga5pRo0Wof1QD1k=",
+        "lastModified": 1798226993,
+        "narHash": "sha256-4qLvMTcOHRgdtImHkc9lM2pEmUMdjHOJVcPtL1HGLrY=",
         "owner": "firefly-engineering",
         "repo": "quartermaster",
-        "rev": "c6d22d9bc86b52b3e55ebaaa0e5057c69b6b275c",
+        "rev": "70fdabf4e6970315502ebca06d7697a723afdd2d",
         "type": "github"
       },
       "original": {

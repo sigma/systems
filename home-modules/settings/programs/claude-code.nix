@@ -255,7 +255,14 @@ in
 {
   mcpServers.worklog = lib.mkIf config.programs.quartermaster.worklog.enable {
     command = lib.getExe config.programs.quartermaster.worklog.package;
-    args = [ "serve" ];
+    # The config by store path, not ~/.config: a session keeps the server it started with, and an
+    # older worklog refuses a newer worklog.toml's keys (quartermaster#533). Pinned together, a
+    # running session's server survives every later activation.
+    args = [
+      "serve"
+      "--config"
+      "${config.xdg.configFile."quartermaster/worklog.toml".source}"
+    ];
   };
 
   # Same llm-toolchain as the code-review-graph skills (./agentSkills.nix), so
