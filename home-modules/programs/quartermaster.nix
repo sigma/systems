@@ -139,6 +139,19 @@ in
       # tier runs on its minimum or any model above it, by which quota has headroom.
       settings.model = [
         {
+          # The weakest: no tier reaches it unless its minimum names it.
+          name = "claude-haiku";
+          channels = [
+            {
+              harness = "claude";
+              args = [
+                "--model"
+                "claude-haiku-5-5"
+              ];
+            }
+          ];
+        }
+        {
           name = "agy-default";
           channels = [
             {
@@ -164,12 +177,37 @@ in
           ];
         }
         {
+          # Above agy's quotas and below Opus: work that spills from agy lands here first, and
+          # the design tier (triage) asks for no more.
+          name = "claude-sonnet";
+          channels = [
+            {
+              harness = "claude";
+              args = [
+                "--model"
+                "claude-sonnet-5-6"
+              ];
+            }
+          ];
+        }
+        {
+          # The model is stated: with none, a sandboxed claude takes Sonnet (its profile has no
+          # login, so no plan) while the same binary on the host takes Opus.
           name = "claude-default";
-          channels = [ { harness = "claude"; } ];
+          channels = [
+            {
+              harness = "claude";
+              args = [
+                "--model"
+                "claude-opus-5-6"
+              ];
+            }
+          ];
         }
       ];
       settings.tier_minimum = {
         default = "claude-default";
+        design = "claude-sonnet";
         basic-implementation = "agy-default";
         refactoring = "agy-default";
       };
