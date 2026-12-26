@@ -1007,11 +1007,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797196211,
-        "narHash": "sha256-BWED/B3ldR++Dv+XjcTpBZwkPgSpFF4CeaVVU7Y7BYQ=",
+        "lastModified": 1798275437,
+        "narHash": "sha256-JhjaYicJiyAKoMGdgGZGiQsTbWTibM6IvmhqwLnxvsI=",
         "owner": "firefly-engineering",
         "repo": "toolbox",
-        "rev": "2d0b79976247ff66faf04c4f3179faf4ad3340eb",
+        "rev": "a1c8dc589211af921a8752182ff2891d7d89235e",
         "type": "github"
       },
       "original": {

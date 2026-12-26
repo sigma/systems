@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  machine,
   pkgs,
   ...
 }:
@@ -29,52 +30,59 @@ let
     }''${LEAN_PATH:+:$LEAN_PATH}
     exec ${lp.lean4}/bin/lean "$@"
   '';
+  # On x86_64 Blood's compiler needs AVX2, to build the package as well as to run it.
+  hasBlood = !machine.features.nehalem;
 in
 lib.mkIf config.features.dev.enable {
-  home.packages = with pkgs; [
-    # LLM tooling bundle from the toolbox: qmd, openspec, agentmemory,
-    # aperture and caveman-proxy (run as a service by ../programs/caveman-proxy.nix).
-    # Its skills are linked by ../settings/programs/agentSkills.nix.
-    toolbox.llm-toolchain
+  # Not the blood-toolchain bundle: its plugin manifest collides with llm-toolchain's in the profile.
+  programs.agentSkills.plugins = lib.optional hasBlood pkgs.toolbox.blood-skills;
 
-    # build tools
-    circleci-cli
-    goreleaser
-    ninja
-    master.buck2
-    bump2version
-    mprocs
-    parallel
+  home.packages =
+    lib.optional hasBlood pkgs.toolbox.blood
+    ++ (with pkgs; [
+      # LLM tooling bundle from the toolbox: qmd, openspec, agentmemory,
+      # aperture and caveman-proxy (run as a service by ../programs/caveman-proxy.nix).
+      # Its skills are linked by ../settings/programs/agentSkills.nix.
+      toolbox.llm-toolchain
 
-    # git
-    git-review
-    pre-commit
-    local.prs
-    tig
+      # build tools
+      circleci-cli
+      goreleaser
+      ninja
+      master.buck2
+      bump2version
+      mprocs
+      parallel
 
-    # languages
-    go
-    python3
-    # elan's lean/lake follow each project's lean-toolchain.
-    master.elan
-    lean-nix
-    poetry
-    black
-    (fenix.complete.withComponents [
-      "cargo"
-      "clippy"
-      "rust-src"
-      "rustc"
-      "rustfmt"
-    ])
-    rust-analyzer-nightly
+      # git
+      git-review
+      pre-commit
+      local.prs
+      tig
 
-    # nix tools
-    statix
-    comma
-    master.devenv
-    fh
-    master.nix-inspect
-    nh
-  ];
+      # languages
+      go
+      python3
+      # elan's lean/lake follow each project's lean-toolchain.
+      master.elan
+      lean-nix
+      poetry
+      black
+      (fenix.complete.withComponents [
+        "cargo"
+        "clippy"
+        "rust-src"
+        "rustc"
+        "rustfmt"
+      ])
+      rust-analyzer-nightly
+
+      # nix tools
+      statix
+      comma
+      master.devenv
+      fh
+      master.nix-inspect
+      nh
+    ]);
 }
