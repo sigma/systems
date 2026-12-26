@@ -89,6 +89,9 @@ in
       # toolbox's own devshell is a devenv shell, which cannot be built without its root directory:
       # a sandboxed run there takes the canned base shell. No nix inside, so CI checks its changes.
       settings.projects."firefly-engineering/toolbox".sandbox_devshell = [ "base" ];
+      # A reviewer reads each sandboxed run of quartermaster before it is published, against the
+      # repo's ADRs as trunk has them (quartermaster ADR 0029). Rework stays off.
+      settings.projects."firefly-engineering/quartermaster".stages.review = { };
       settings.projects."sigma/systems" = {
         path = "~/.config/nix";
         workspace = "nix";
