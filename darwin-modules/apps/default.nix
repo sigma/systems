@@ -1,7 +1,6 @@
 {
   lib,
   machine,
-  pkgs,
   ...
 }:
 {
@@ -26,12 +25,8 @@
 
   homebrew.global.brewfile = true;
 
-  # Tart (devbox hypervisor) comes from nixpkgs: the cirruslabs/cli formula
-  # broke on a Homebrew DSL change (`depends_on macos:` outside `on_macos`),
-  # and nixpkgs repackages the same signed upstream release binary.
-  environment.systemPackages = [ pkgs.tart ];
-
   homebrew.taps = [
+    "openai/tools"
     "oven-sh/bun"
   ];
 
@@ -39,6 +34,14 @@
     "jj"
     "libusb"
     "oven-sh/bun/bun"
+
+    # Tart (devbox hypervisor) comes from upstream's own tap, not nixpkgs: macOS
+    # App Management denies the nix daemon the flag change on a signed tart.app,
+    # and `tart run --net-softnet*` needs a setuid softnet, impossible in the store.
+    # softnet is listed, and first, because Homebrew refuses a dependency from a
+    # tap it does not trust, and only listed formulae are trusted.
+    "openai/tools/softnet"
+    "openai/tools/tart"
   ]
   ++ lib.optionals machine.features.work [
     "container"
