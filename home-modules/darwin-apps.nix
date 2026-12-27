@@ -22,6 +22,8 @@
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           baseDir="$HOME/Applications/Local"
           if [ -d "$baseDir" ]; then
+            # A run interrupted before the chmod below leaves read-only directories, which rm can't empty.
+            chmod -R u+w "$baseDir"
             rm -rf "$baseDir"
           fi
           mkdir -p "$baseDir"
