@@ -38,7 +38,14 @@ in
           # Every fresh dispatch runs inside playpen (quartermaster ADR 0025). The profile inside has
           # none of my settings, so the permission mode comes from here, for sandboxed launches only.
           sandbox = "playpen";
-          sandbox_args = [ "--dangerously-skip-permissions" ];
+          # Skipping permissions leaves the dangerous-rm check asking, with no countdown for a
+          # background subagent: an unattended run then hangs on a dialog. Deny it instead, so the
+          # agent rewrites the command and goes on.
+          sandbox_args = [
+            "--dangerously-skip-permissions"
+            "--settings"
+            (builtins.toJSON { permissions.denyInsteadOfPrompting = true; })
+          ];
           sandbox_toolchain = xcodeGrants;
         };
         # Google AI Pro: agy's default (Gemini) model.
