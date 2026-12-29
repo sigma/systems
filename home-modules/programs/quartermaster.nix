@@ -94,8 +94,14 @@ in
       };
       # This checkout is off the <root>/<owner>/<repo> convention; `to=nix` sends land here.
       # toolbox's own devshell is a devenv shell, which cannot be built without its root directory:
-      # a sandboxed run there takes the canned base shell. No nix inside, so CI checks its changes.
-      settings.projects."firefly-engineering/toolbox".sandbox_devshell = [ "base" ];
+      # a playpen run there takes the canned base shell. Its work needs nix, so it runs in the vm guest.
+      settings.projects."firefly-engineering/toolbox" = {
+        sandbox_devshell = [ "base" ];
+        environment = "guest";
+        needs = [ "nix" ];
+        # Its own devshell is entered in the guest, which takes an impure evaluation (quartermaster#773).
+        devenv = true;
+      };
       # A reviewer reads each sandboxed run of quartermaster before it is published, against the
       # repo's ADRs as trunk has them (quartermaster ADR 0029). Rework stays off.
       settings.projects."firefly-engineering/quartermaster".stages.review = { };
@@ -114,6 +120,17 @@ in
           "/opt/homebrew/bin/agy"
         ];
         github_minter = config.programs.quartermaster.worklog.settings.account.claude.github_minter;
+      };
+      # A Linux guest of Tart's per run, with nix inside (quartermaster ADR 0032), for what playpen
+      # cannot contain. Its network is open: a weaker boundary than playpen. The key is made by
+      # hand: `ssh-keygen -t ed25519 -N "" -f ~/.ssh/quartermaster-guest`.
+      settings.environment.guest = {
+        kind = "vm";
+        base = "${pkgs.quartermaster-guest}#agent";
+        ssh_key = "~/.ssh/quartermaster-guest";
+        ssh_user = "devbox";
+        memory_gb = 8;
+        max = 1;
       };
       # The devshell a sandboxed run gets when its project has no flake (quartermaster#455): toolbox's
       # canned shells, picked by a marker file at the root of trunk; `base` when none matches.
@@ -292,6 +309,9 @@ in
           # the sandbox, so every tick failed on its batch. An explicit table wins over the
           # wildcard whole, and this one opts into nothing.
           "firefly-engineering/turnkey" = { };
+          # No unattended dispatch to toolbox until its first vm run has been made by hand
+          # (quartermaster#749). Triage goes too, as bosun has none without dispatch.
+          "firefly-engineering/toolbox" = { };
         };
     };
   };

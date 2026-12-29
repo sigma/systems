@@ -26,6 +26,16 @@
     playpen = inputs.playpen.packages.${final.stdenv.system}.playpen;
     quartermaster-skills = inputs.quartermaster.packages.${final.stdenv.system}.skills;
     zed-editor = inputs.zed.packages.${final.stdenv.system}.default;
+    # The flake of quartermaster's `vm` environment guest, with its own lock: the guest must be made
+    # by the same quartermaster as the worklog that installs it.
+    quartermaster-guest =
+      let
+        lock = builtins.fromJSON (builtins.readFile ../guests/quartermaster/flake.lock);
+      in
+      final.lib.throwIf (lock.nodes.quartermaster.locked.rev != inputs.quartermaster.rev) ''
+        guests/quartermaster pins another quartermaster than the flake. Run:
+        nix flake lock ./guests/quartermaster --override-input quartermaster github:firefly-engineering/quartermaster/${inputs.quartermaster.rev}
+      '' ../guests/quartermaster;
   })
 
   inputs.noctalia.overlays.default

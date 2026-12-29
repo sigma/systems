@@ -1,0 +1,30 @@
+# The guest of quartermaster's `vm` environment (home-modules/programs/quartermaster.nix).
+# Its lock must pin the same quartermaster as this repo's: overlays/default.nix checks it.
+{
+  inputs.quartermaster.url = "github:firefly-engineering/quartermaster";
+  # For Claude Code alone: rex sees an agent through the status it reports (OSC 7501), which the
+  # release quartermaster's own nixpkgs holds does not send. `nix flake update claude` moves it.
+  inputs.claude.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+  outputs =
+    { quartermaster, claude, ... }:
+    let
+      # The harness the guest's agents run.
+      unstable = import claude {
+        system = "aarch64-linux";
+        config.allowUnfree = true;
+      };
+    in
+    {
+      nixosConfigurations.agent = quartermaster.lib.mkGuest {
+        sshUser = "devbox"; # the environment's `ssh_user`
+        modules = [
+          {
+            networking.hostName = "agent";
+            system.stateVersion = "26.05";
+            environment.systemPackages = [ unstable.claude-code ];
+          }
+        ];
+      };
+    };
+}

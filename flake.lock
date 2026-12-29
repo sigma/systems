@@ -124,6 +124,33 @@
         "type": "github"
       }
     },
+    "devbox_2": {
+      "inputs": {
+        "nix-pins": [
+          "quartermaster",
+          "nix-pins"
+        ],
+        "nixpkgs": [
+          "quartermaster",
+          "devbox",
+          "nix-pins",
+          "nixpkgs-stable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1778350714,
+        "narHash": "sha256-eiy5/D3TRlENiUTnNi34xfq88OytiH231m2rmvjpbcY=",
+        "owner": "firefly-engineering",
+        "repo": "devbox",
+        "rev": "15ad014683022ac7ac3fde109fad7cbd1197a847",
+        "type": "github"
+      },
+      "original": {
+        "owner": "firefly-engineering",
+        "repo": "devbox",
+        "type": "github"
+      }
+    },
     "devenv-root": {
       "flake": false,
       "locked": {
@@ -740,6 +767,7 @@
     },
     "quartermaster": {
       "inputs": {
+        "devbox": "devbox_2",
         "nix-pins": [
           "nix-pins"
         ],
@@ -753,11 +781,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798391154,
-        "narHash": "sha256-J38SfYiO0xZ8mkS6ofANiQsOAZT7u/TXBz4ZL9wPtQA=",
+        "lastModified": 1798541275,
+        "narHash": "sha256-HeHpiPCflymDFQPgybhyOjqAJdz+sxSkfeQj+vMjzYA=",
         "owner": "firefly-engineering",
         "repo": "quartermaster",
-        "rev": "491199b983e6cbfe637bc3f8bc7c52b36c40ad74",
+        "rev": "53ea8cfda2335b4825ec6fcf885d4529af39adff",
         "type": "github"
       },
       "original": {
