@@ -309,9 +309,6 @@ in
           # the sandbox, so every tick failed on its batch. An explicit table wins over the
           # wildcard whole, and this one opts into nothing.
           "firefly-engineering/turnkey" = { };
-          # No unattended dispatch to toolbox until its first vm run has been made by hand
-          # (quartermaster#749). Triage goes too, as bosun has none without dispatch.
-          "firefly-engineering/toolbox" = { };
         };
     };
   };
