@@ -306,7 +306,6 @@ in
             "sigma/okf-tools"
           ]
           # bosun triages the new issues of every firefly-engineering repository (quartermaster#492).
-          # turnkey is left out below, with its dispatch.
           (
             name:
             {
@@ -315,9 +314,12 @@ in
             // lib.optionalAttrs (name == "firefly-engineering/*") { triage = true; }
           )
         // {
-          # No unattended dispatch to turnkey until a vm run of it has been made by hand. An
-          # explicit table wins over the wildcard whole, and this one opts into nothing.
-          "firefly-engineering/turnkey" = { };
+          # One turnkey ticket at a time while it is new to unattended runs. An explicit table wins
+          # over the wildcard whole, so it restates triage.
+          "firefly-engineering/turnkey" = {
+            triage = true;
+            dispatch.max = 1;
+          };
         };
     };
   };
