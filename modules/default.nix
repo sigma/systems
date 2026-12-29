@@ -50,6 +50,7 @@
       "https://devenv.cachix.org"
       "https://sigma.cachix.org"
       "https://fbx-vm.cachix.org"
+      "https://firefly-toolbox.cachix.org"
     ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -57,6 +58,7 @@
       "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       "sigma.cachix.org-1:zUmpJONcvA/FnIH8pDADMNAyXT+HuOdnPmcWkq7z/R0="
       "fbx-vm.cachix.org-1:CvmtxfPovXiSGaHkUsKXKE+xRV1bMd0ppp7Uz1sKNFc="
+      "firefly-toolbox.cachix.org-1:4RgCoc0+CS7QhRarG109VmWlnlYi+rQ5JYrCsRP5aK8="
     ];
   };
 }
