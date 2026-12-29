@@ -23,6 +23,15 @@
             networking.hostName = "agent";
             system.stateVersion = "26.05";
             environment.systemPackages = [ unstable.claude-code ];
+            # Else a devshell built on toolbox or turnkey compiles in the guest what CI has built.
+            nix.settings.substituters = [
+              "https://firefly-toolbox.cachix.org"
+              "https://firefly-turnkey.cachix.org"
+            ];
+            nix.settings.trusted-public-keys = [
+              "firefly-toolbox.cachix.org-1:4RgCoc0+CS7QhRarG109VmWlnlYi+rQ5JYrCsRP5aK8="
+              "firefly-turnkey.cachix.org-1:zuJsRFMBLYuz9IyQQ+XId96P3DCuBkHvuQlI4gggXNE="
+            ];
           }
         ];
       };

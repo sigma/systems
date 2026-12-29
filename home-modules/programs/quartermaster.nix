@@ -102,6 +102,16 @@ in
         # Its own devshell is entered in the guest, which takes an impure evaluation (quartermaster#773).
         devenv = true;
       };
+      # turnkey and devbox need nix too. turnkey's shell is a devenv one, as toolbox's.
+      settings.projects."firefly-engineering/turnkey" = {
+        environment = "guest";
+        needs = [ "nix" ];
+        devenv = true;
+      };
+      settings.projects."firefly-engineering/devbox" = {
+        environment = "guest";
+        needs = [ "nix" ];
+      };
       # A reviewer reads each sandboxed run of quartermaster before it is published, against the
       # repo's ADRs as trunk has them (quartermaster ADR 0029). Rework stays off.
       settings.projects."firefly-engineering/quartermaster".stages.review = { };
@@ -305,9 +315,8 @@ in
             // lib.optionalAttrs (name == "firefly-engineering/*") { triage = true; }
           )
         // {
-          # No dispatch to turnkey for now: its devshell is a devenv shell that cannot be built for
-          # the sandbox, so every tick failed on its batch. An explicit table wins over the
-          # wildcard whole, and this one opts into nothing.
+          # No unattended dispatch to turnkey until a vm run of it has been made by hand. An
+          # explicit table wins over the wildcard whole, and this one opts into nothing.
           "firefly-engineering/turnkey" = { };
         };
     };
