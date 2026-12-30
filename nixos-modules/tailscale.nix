@@ -12,6 +12,8 @@ with lib;
   config = mkIf (machine.features.tailscale or false) {
     services.tailscale = {
       enable = true;
+      # The default nixpkgs pin lags; nixpkgs-master is bumped on its own.
+      package = pkgs.master.tailscale;
 
       # Disable telemetry and logging
       extraDaemonFlags = [ "--no-logs-no-support" ];
