@@ -49,6 +49,22 @@ in
       '';
       programs.direnv.config.whitelist.exact = [ "${root}/.envrc" ];
 
+      # azenticdev's work in quartermaster: the azentic subscription under the azentic-yann
+      # GitHub login.
+      programs.quartermaster.claudeAccounts = [ "azentic" ];
+      programs.quartermaster.worklog.settings = {
+        identity.azentic = {
+          gh_config_dir = ghDir;
+          name = user.name;
+          email = lib.findFirst (lib.hasSuffix "@azentic.com") null user.allEmails;
+          signing_key = "${builtins.toFile "azentic.pub" sshKey}";
+        };
+        projects."azenticdev/*" = {
+          accounts = [ "azentic" ];
+          identity = "azentic";
+        };
+      };
+
       programs.agents.claude-code.endpoints.azentic = {
         description = "Claude Code on the azentic subscription";
         env = {
