@@ -161,7 +161,7 @@ in
           };
           shirka = {
             rex = "shirka";
-            workspace_root = "/home/yann/quartermaster";
+            workspace_root = "/home/yann/.local/share/quartermaster/workspaces";
             capabilities = [
               "linux"
               "x86_64"

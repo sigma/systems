@@ -18,8 +18,16 @@ with lib;
     };
 
     # The machine's `workspace_root`. Not under a cleaned path: runs' checkouts live there.
-    systemd.tmpfiles.rules = [
-      "d /home/${user.login}/quartermaster 0755 ${user.login} users -"
-    ];
+    # Each missing parent needs a rule of its own, or tmpfiles makes it root's; `:` leaves one that
+    # is already there as it is.
+    systemd.tmpfiles.rules =
+      map (dir: "d /home/${user.login}/${dir} :0755 :${user.login} :users -") [
+        ".local"
+        ".local/share"
+        ".local/share/quartermaster"
+      ]
+      ++ [
+        "d /home/${user.login}/.local/share/quartermaster/workspaces 0755 ${user.login} users -"
+      ];
   };
 }
