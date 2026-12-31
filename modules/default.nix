@@ -32,6 +32,7 @@
     ../common-system-modules
     ../nixos-modules
     inputs.catppuccin.nixosModules.catppuccin
+    inputs.playpen.nixosModules.default
     inputs.vscode-server.nixosModules.default
   ];
 
