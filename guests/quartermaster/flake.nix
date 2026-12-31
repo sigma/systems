@@ -27,10 +27,12 @@
             nix.settings.substituters = [
               "https://firefly-toolbox.cachix.org"
               "https://firefly-turnkey.cachix.org"
+              "https://nix-cache.firefly.engineering"
             ];
             nix.settings.trusted-public-keys = [
               "firefly-toolbox.cachix.org-1:4RgCoc0+CS7QhRarG109VmWlnlYi+rQ5JYrCsRP5aK8="
               "firefly-turnkey.cachix.org-1:zuJsRFMBLYuz9IyQQ+XId96P3DCuBkHvuQlI4gggXNE="
+              "nix-cache.firefly.engineering-1:1fSDm8pYmZv1D3Lh01rjH98hF1cXShcpRJwyLa2FDLQ="
             ];
           }
         ];
