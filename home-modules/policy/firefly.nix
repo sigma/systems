@@ -141,7 +141,37 @@ in
           ssh_key = "~/.ssh/quartermaster-guest";
           ssh_user = "devbox";
           memory_gb = 8;
-          max = 1;
+        };
+        # The machines runs may go to (quartermaster ADR 0033). A project with no `pool` stays on this
+        # mac. None names shirka until a launch there stops using this mac's `sandbox_command` and
+        # Xcode paths (quartermaster#815). shirka's side is nixos-modules/policy/firefly.nix.
+        machine = lib.optionalAttrs machine.features.mac {
+          ${machine.alias} = {
+            capabilities = [
+              "macos"
+              "aarch64"
+              "nix"
+              "playpen"
+              "vm"
+              "host"
+            ]
+            ++ lib.attrNames settings.harness;
+            # Every run on this mac, whatever its environment.
+            max = 1;
+          };
+          shirka = {
+            rex = "shirka";
+            workspace_root = "/home/yann/quartermaster";
+            capabilities = [
+              "linux"
+              "x86_64"
+              "nix"
+              "playpen"
+              "host"
+              "claude"
+            ];
+            max = 3;
+          };
         };
         # The devshell a sandboxed run gets when its project has no flake (quartermaster#455): toolbox's
         # canned shells, picked by a marker file at the root of trunk; `base` when none matches.
