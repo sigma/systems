@@ -63,6 +63,20 @@ in
           accounts = [ "azentic" ];
           identity = "azentic";
         };
+        # Tickets are on Jira, one Jira project per repo. The API token is stored in this mac's
+        # Keychain by hand.
+        jira.azentic = {
+          email = lib.findFirst (lib.hasSuffix "@azentic.com") null user.allEmails;
+          api_token_command = [
+            "security"
+            "find-generic-password"
+            "-s"
+            "quartermaster-jira-azentic"
+            "-w"
+          ];
+        };
+        projects."azenticdev/azentic-sdlc".jira.project = "azentic/PE";
+        projects."azenticdev/azentic-evals".jira.project = "azentic/EVAL";
       };
 
       programs.agents.claude-code.endpoints.azentic = {
