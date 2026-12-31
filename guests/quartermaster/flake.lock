@@ -507,11 +507,11 @@
         "toolbox": "toolbox"
       },
       "locked": {
-        "lastModified": 1798541275,
-        "narHash": "sha256-HeHpiPCflymDFQPgybhyOjqAJdz+sxSkfeQj+vMjzYA=",
+        "lastModified": 1798668483,
+        "narHash": "sha256-DkfHoFt91fVl+MIE7Ns5A6WIH2rQLQ4j2vNzVIqkjZ4=",
         "owner": "firefly-engineering",
         "repo": "quartermaster",
-        "rev": "53ea8cfda2335b4825ec6fcf885d4529af39adff",
+        "rev": "6e3111907b694953cf257920f22dbce17e36a1fe",
         "type": "github"
       },
       "original": {
