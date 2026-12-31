@@ -53,6 +53,7 @@ in
       # GitHub login.
       programs.quartermaster.claudeAccounts = [ "azentic" ];
       programs.quartermaster.worklog.settings = {
+        profile.work.projects = [ "azenticdev/*" ];
         identity.azentic = {
           gh_config_dir = ghDir;
           name = user.name;

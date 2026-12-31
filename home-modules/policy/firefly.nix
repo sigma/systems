@@ -101,6 +101,10 @@ in
 
     {
       programs.quartermaster.worklog.settings = {
+        profile.personal.projects = [
+          "firefly-engineering/*"
+          "sigma/*"
+        ];
         # This checkout is off the <root>/<owner>/<repo> convention; `to=nix` sends land here.
         # toolbox's own devshell is a devenv shell, which cannot be built without its root directory:
         # a playpen run there takes the canned base shell. Its work needs nix, so it runs in the vm guest.
