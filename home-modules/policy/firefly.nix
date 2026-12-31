@@ -156,8 +156,9 @@ in
               "host"
             ]
             ++ lib.attrNames settings.harness;
-            # Every run on this mac, whatever its environment.
-            max = 1;
+            # Every run on this mac, whatever its environment: up to five 8 GB guests, as nothing caps
+            # those alone (quartermaster#818).
+            max = 5;
           };
           shirka = {
             rex = "shirka";
