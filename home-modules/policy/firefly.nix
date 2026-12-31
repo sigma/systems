@@ -25,6 +25,14 @@ let
         [ "claude" ]
         ++ map (name: "claude-${name}") (lib.remove "claude" config.programs.quartermaster.claudeAccounts)
       );
+  # A project whose sandboxed runs may also go to shirka.
+  sharedWithShirka = {
+    pool = [
+      machine.alias
+      "shirka"
+    ];
+    isolation = [ "playpen" ];
+  };
 in
 {
   config = mkIf machine.features.firefly (mkMerge [
@@ -127,7 +135,10 @@ in
         };
         # A reviewer reads each sandboxed run of quartermaster before it is published, against the
         # repo's ADRs as trunk has them (quartermaster ADR 0029). Rework stays off.
-        projects."firefly-engineering/quartermaster".stages.review = { };
+        projects."firefly-engineering/quartermaster" = sharedWithShirka // {
+          stages.review = { };
+        };
+        projects."firefly-engineering/nix-cache" = sharedWithShirka;
         projects."sigma/systems" = {
           path = "~/.config/nix";
           workspace = "nix";
@@ -143,8 +154,8 @@ in
           memory_gb = 8;
         };
         # The machines runs may go to (quartermaster ADR 0033). A project with no `pool` stays on this
-        # mac. None names shirka until a launch there stops using this mac's `sandbox_command` and
-        # Xcode paths (quartermaster#815). shirka's side is nixos-modules/policy/firefly.nix.
+        # mac. A launch on shirka finds playpen and claude by name on the PATH there
+        # (quartermaster#815). shirka's side is nixos-modules/policy/firefly.nix.
         machine = lib.optionalAttrs machine.features.mac {
           ${machine.alias} = {
             capabilities = [
@@ -156,9 +167,10 @@ in
               "host"
             ]
             ++ lib.attrNames settings.harness;
-            # Every run on this mac, whatever its environment: up to five 8 GB guests, as nothing caps
-            # those alone (quartermaster#818).
+            # Every run on this mac, whatever its environment, of which one 8 GB guest
+            # (quartermaster#818).
             max = 5;
+            max_by.vm = 1;
           };
           shirka = {
             rex = "shirka";
