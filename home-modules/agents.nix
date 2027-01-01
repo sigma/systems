@@ -200,7 +200,8 @@ in
         gate = "floor";
         # `@latest` tracks the rolling release channel; the plain cask pins.
         darwin.cask = "claude-code@latest";
-        linux.package = pkgs.master.claude-code;
+        # Not pkgs.master: the version is the quartermaster guest's (overlays/default.nix).
+        linux.package = pkgs.claude-code;
         skillDir = ".claude/skills";
         acp = "claude-acp";
       };

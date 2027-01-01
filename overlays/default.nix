@@ -36,6 +36,14 @@
         guests/quartermaster pins another quartermaster than the flake. Run:
         nix flake lock ./guests/quartermaster --override-input quartermaster github:firefly-engineering/quartermaster/${inputs.quartermaster.rev}
       '' ../guests/quartermaster;
+    # Claude Code on Linux, packaged as in the nixpkgs the guest's lock pins, so the hosts and the
+    # guest run one version. `nix flake update claude --flake ./guests/quartermaster` moves both.
+    claude-code =
+      let
+        lock = builtins.fromJSON (builtins.readFile ../guests/quartermaster/flake.lock);
+        nixpkgs = builtins.fetchTree lock.nodes.${lock.nodes.root.inputs.claude}.locked;
+      in
+      final.callPackage "${nixpkgs}/pkgs/by-name/cl/claude-code/package.nix" { };
   })
 
   inputs.noctalia.overlays.default
