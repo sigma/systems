@@ -236,10 +236,12 @@ in
         acp = "gemini";
       };
 
-      # Work-only; enabled by policy (darwin-modules/policy/firefly.nix).
+      # Work-only; enabled by policy ({darwin,nixos}-modules/policy/firefly.nix).
       antigravity-cli = {
         gate = "off";
         darwin.cask = "antigravity-cli";
+        # Not pkgs.master: the version follows the cask's (overlays/pkg/antigravity-cli.nix).
+        linux.package = pkgs.antigravity-cli;
         # Global location per https://antigravity.google/docs/skills/; the
         # per-project <workspace>/.agents/skills is deliberately left alone.
         skillDir = ".gemini/config/skills";

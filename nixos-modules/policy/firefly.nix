@@ -17,6 +17,10 @@ with lib;
       policy.version = 1;
     };
 
+    # Antigravity CLI (`agy`), for the runs quartermaster sends here. They work on playpen's
+    # session phantom, so it needs no login on this machine.
+    user.programs.agents.antigravity-cli.enable = true;
+
     # The machine's `workspace_root`. Not under a cleaned path: runs' checkouts live there.
     # Each missing parent needs a rule of its own, or tmpfiles makes it root's; `:` leaves one that
     # is already there as it is.
