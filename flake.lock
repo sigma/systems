@@ -677,11 +677,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798446112,
-        "narHash": "sha256-iMKbWTcvHC7/F5ugsdyAvSfJytfmc6KNMyeK1ECsdsA=",
+        "lastModified": 1798810650,
+        "narHash": "sha256-t+jaqhO0/WsEa61xySfk1VDPZcHXKMw2u3hdUkK/yiU=",
         "owner": "firefly-engineering",
         "repo": "playpen",
-        "rev": "691738214544f560958657a6fc528ec46000db31",
+        "rev": "2aad3b963dbb21540f102bdb93100c7b87431b4f",
         "type": "github"
       },
       "original": {

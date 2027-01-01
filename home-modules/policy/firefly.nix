@@ -185,10 +185,6 @@ in
               "agy"
             ];
             max = 3;
-            # quartermaster starts agy through a `#!/bin/sh` script. On NixOS that is
-            # bash-interactive, which playpen's floor does not hold; named here, it is granted with
-            # its closure.
-            harness.agy.sandbox_toolchain = [ "/bin/sh" ];
           };
         };
         # The devshell a sandboxed run gets when its project has no flake (quartermaster#455): toolbox's
