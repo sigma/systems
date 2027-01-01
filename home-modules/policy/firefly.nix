@@ -154,7 +154,7 @@ in
           memory_gb = 8;
         };
         # The machines runs may go to (quartermaster ADR 0033). A project with no `pool` stays on this
-        # mac. A launch on shirka finds playpen and claude by name on the PATH there
+        # mac. A launch on shirka finds playpen, claude and agy by name on the PATH there
         # (quartermaster#815). shirka's side is nixos-modules/policy/firefly.nix.
         machine = lib.optionalAttrs machine.features.mac {
           ${machine.alias} = {
@@ -182,8 +182,13 @@ in
               "playpen"
               "host"
               "claude"
+              "agy"
             ];
             max = 3;
+            # quartermaster starts agy through a `#!/bin/sh` script. On NixOS that is
+            # bash-interactive, which playpen's floor does not hold; named here, it is granted with
+            # its closure.
+            harness.agy.sandbox_toolchain = [ "/bin/sh" ];
           };
         };
         # The devshell a sandboxed run gets when its project has no flake (quartermaster#455): toolbox's
